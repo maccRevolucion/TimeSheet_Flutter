@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timesheet_clean/data/models/employee_model.dart';
 
-/// Storage Service - Equivalente a tu AppDataStore
 class StorageService {
   static const String _keySelectedEmployeeId = 'selected_employee_id';
   static const String _keySelectedEmployeeName = 'selected_employee_name';
@@ -166,30 +165,25 @@ class StorageService {
   }
 }
 
-/// Provider de SharedPreferences
 final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
   throw UnimplementedError('SharedPreferences debe ser inicializado en main.dart');
 });
 
-/// Provider de StorageService
 final storageServiceProvider = Provider<StorageService>((ref) {
   final prefs = ref.watch(sharedPreferencesProvider);
   return StorageService(prefs);
 });
 
-/// Provider para el empleado seleccionado (con persistencia)
 final persistedSelectedEmployeeProvider = StateProvider<EmployeeModel?>((ref) {
   final storage = ref.watch(storageServiceProvider);
   return storage.getSelectedEmployee();
 });
 
-/// Provider para el último empleado checado
 final lastCheckedEmployeeProvider = StateProvider<Map<String, dynamic>?>((ref) {
   final storage = ref.watch(storageServiceProvider);
   return storage.getLastCheckedEmployee();
 });
 
-/// Provider para el historial del día
 final todayAttendanceProvider = StateProvider<List<AttendanceRecord>>((ref) {
   final storage = ref.watch(storageServiceProvider);
   return storage.getTodayAttendanceHistory();

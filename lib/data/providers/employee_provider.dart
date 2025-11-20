@@ -202,17 +202,8 @@ final searchProvider = StateNotifierProvider<SearchNotifier, SearchState>((ref) 
   return SearchNotifier(repository);
 });
 
-/// ============================================
-/// EMPLEADO SELECCIONADO
-/// ============================================
-
-/// Provider simple para el empleado seleccionado
 final selectedEmployeeProvider =
 StateProvider<EmployeeModel?>((ref) => null);
-
-/// ============================================
-/// ASISTENCIA
-/// ============================================
 
 class AttendanceNotifier extends StateNotifier<AsyncValue<ApiResponse?>> {
   final EmployeeRepository _repository;
@@ -243,7 +234,6 @@ class AttendanceNotifier extends StateNotifier<AsyncValue<ApiResponse?>> {
       if (wasSuccessful) {
         final selectedEmployee = _ref.read(selectedEmployeeProvider);
         if (selectedEmployee != null) {
-          // Guardar en historial
           final storage = _ref.read(storageServiceProvider);
           final currentTime = _getCurrentTime();
           await storage.addToTodayAttendance(selectedEmployee, currentTime);

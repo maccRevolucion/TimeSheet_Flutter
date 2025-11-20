@@ -1,6 +1,3 @@
-/// Modelo de empleado - MANUAL (sin Freezed) para máxima flexibilidad
-///
-/// Este modelo acepta CUALQUIER cosa del backend sin quejarse
 class EmployeeModel {
   final int? idEmpleado;
   final int? idArea;

@@ -1,6 +1,5 @@
 import 'employee_model.dart';
 
-/// Respuesta genérica de la API - MANUAL
 class ApiResponse {
   final bool? success;
   final String message;

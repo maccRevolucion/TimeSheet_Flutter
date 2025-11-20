@@ -5,9 +5,6 @@ import 'package:timesheet_clean/data/providers/storage_provider.dart';
 import 'package:timesheet_clean/data/models/employee_model.dart';
 import 'package:timesheet_clean/presentation/screens/employee_list_screen.dart';
 
-/// WelcomeScreen - Equivalente a tu WelcomeScreen.kt
-///
-/// ConsumerStatefulWidget = Composable + ViewModel observer
 class WelcomeScreen extends ConsumerStatefulWidget {
   const WelcomeScreen({super.key});
 
@@ -20,7 +17,6 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   @override
   void initState() {
     super.initState();
-    // Limpiar historial viejo al iniciar
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(storageServiceProvider).clearOldAttendanceIfNeeded();
     });
@@ -28,19 +24,14 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Observar el empleado seleccionado (como collectAsState en Compose)
     final selectedEmployee = ref.watch(selectedEmployeeProvider);
 
-    // Observar último empleado checado
     final lastChecked = ref.watch(lastCheckedEmployeeProvider);
 
-    // Observar historial del día
     final todayHistory = ref.watch(todayAttendanceProvider);
 
-    // Observar el resultado de asistencia (para mostrar SnackBar)
     final attendanceResult = ref.watch(attendanceProvider);
 
-    // Escuchar cambios en attendanceResult para mostrar SnackBar
     ref.listen<AsyncValue<dynamic>>(attendanceProvider, (previous, next) {
       next.whenOrNull(
         data: (response) {
@@ -250,7 +241,6 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   }
 
   String _getAttendanceMessage(dynamic response) {
-    // Verificar múltiples formas de éxito
     final isSuccess = response.success == true ||
         response.message.toLowerCase() == 'success';
 

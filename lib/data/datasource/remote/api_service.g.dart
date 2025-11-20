@@ -14,7 +14,7 @@ class _ApiService implements ApiService {
     this.baseUrl,
     this.errorLogger,
   }) {
-    baseUrl ??= 'http://172.16.5.6:8000/api/web/';
+    baseUrl ??= 'http://172.16.1.2:8000/api/web/';
   }
 
   final Dio _dio;
