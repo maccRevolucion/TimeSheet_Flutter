@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
-import 'package:timesheet_clean/data/models/employee_model.dart';
-import 'package:timesheet_clean/data/models/api_response.dart';
-import 'package:timesheet_clean/data/datasource/remote/api_service.dart';
+import 'package:Timesheet/data/models/api_response.dart';
+import 'package:Timesheet/data/datasource/remote/api_service.dart';
 
 class EmployeeRepository {
   final ApiService _apiService;

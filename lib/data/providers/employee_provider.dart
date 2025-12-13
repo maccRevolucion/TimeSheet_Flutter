@@ -1,10 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
-import 'package:timesheet_clean/data/models/employee_model.dart';
-import 'package:timesheet_clean/data/models/api_response.dart';
-import 'package:timesheet_clean/data/datasource/remote/api_service.dart';
-import 'package:timesheet_clean/data/repositories/employee_repository.dart';
-import 'package:timesheet_clean/data/providers/storage_provider.dart';
+import 'package:Timesheet/data/models/employee_model.dart';
+import 'package:Timesheet/data/models/api_response.dart';
+import 'package:Timesheet/data/datasource/remote/api_service.dart';
+import 'package:Timesheet/data/repositories/employee_repository.dart';
+import 'package:Timesheet/data/providers/storage_provider.dart';
+import 'package:flutter_riverpod/legacy.dart';
 
 /// ============================================
 /// PROVIDERS DE DEPENDENCIAS (Equivalente a Hilt modules)

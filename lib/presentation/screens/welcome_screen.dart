@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:timesheet_clean/data/providers/employee_provider.dart';
-import 'package:timesheet_clean/data/providers/storage_provider.dart';
-import 'package:timesheet_clean/data/models/employee_model.dart';
-import 'package:timesheet_clean/presentation/screens/employee_list_screen.dart';
+import 'package:Timesheet/data/providers/employee_provider.dart';
+import 'package:Timesheet/data/providers/storage_provider.dart';
+import 'package:Timesheet/data/models/employee_model.dart';
+import 'package:Timesheet/presentation/screens/employee_list_screen.dart';
 
 class WelcomeScreen extends ConsumerStatefulWidget {
   const WelcomeScreen({super.key});

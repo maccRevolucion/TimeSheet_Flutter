@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:timesheet_clean/data/providers/employee_provider.dart';
-import 'package:timesheet_clean/data/providers/storage_provider.dart';
-import 'package:timesheet_clean/data/models/employee_model.dart';
+import 'package:Timesheet/data/providers/employee_provider.dart';
+import 'package:Timesheet/data/providers/storage_provider.dart';
+import 'package:Timesheet/data/models/employee_model.dart';
 
 /// EmployeeListScreen - Equivalente a tu pantalla de lista de empleados
 ///
@@ -178,7 +178,7 @@ class _EmployeeListScreenState extends ConsumerState<EmployeeListScreen> {
           return Card(
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             elevation: isSelected ? 8 : 2,
-            color: isSelected ? const Color(0xFF5BA67C).withOpacity(0.1) : null,
+            color: isSelected ? const Color(0xFF5BA67C).withValues(red: 0.1) : null,
             child: ListTile(
               leading: CircleAvatar(
                 backgroundColor: const Color(0xFF5BA67C),

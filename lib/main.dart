@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:timesheet_clean/data/providers/storage_provider.dart';
-import 'package:timesheet_clean/presentation/screens/welcome_screen.dart';
+import 'package:Timesheet/data/providers/storage_provider.dart';
+import 'package:Timesheet/presentation/screens/welcome_screen.dart';
 
 void main() async {
   // Asegurarse de que Flutter esté inicializado
