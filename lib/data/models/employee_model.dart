@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 class EmployeeModel {
   final int? idEmpleado;
   final int? idArea;
@@ -208,31 +210,88 @@ class EmployeeModel {
   String? get cedisStr => cedis?.toString();
 }
 
-/// AttendanceRecord - también manual
+/// AttendanceRecord
 class AttendanceRecord {
   final int employeeId;
   final String employeeName;
   final String time;
+  final AttendanceStatus status;
 
   AttendanceRecord({
     required this.employeeId,
     required this.employeeName,
     required this.time,
+    this.status = AttendanceStatus.success,
   });
 
+  Map<String, dynamic> toJson() => {
+    'employeeId': employeeId,
+    'employeeName': employeeName,
+    'time': time,
+    'status': status.name,
+  };
+
   factory AttendanceRecord.fromJson(Map<String, dynamic> json) {
+    final rawStatus = json['status'];
+
+    AttendanceStatus parsedStatus;
+
+    if (rawStatus is String) {
+      parsedStatus = AttendanceStatus.values.firstWhere(
+            (e) => e.name == rawStatus,
+        orElse: () => AttendanceStatus.success,
+      );
+    } else {
+      parsedStatus = AttendanceStatus.success;
+    }
+
     return AttendanceRecord(
-      employeeId: json['employee_id'] ?? 0,
-      employeeName: json['employee_name'] ?? '',
-      time: json['time'] ?? '',
+      employeeId: json['employeeId'] as int? ?? 0,
+      employeeName: json['employeeName'] as String? ?? 'Empleado desconocido',
+      time: json['time'] as String? ?? '',
+      status: parsedStatus,
     );
   }
+}
 
-  Map<String, dynamic> toJson() {
-    return {
-      'employee_id': employeeId,
-      'employee_name': employeeName,
-      'time': time,
-    };
+// Enum para los diferentes estados
+enum AttendanceStatus {
+  success,      // ✓ Palomita - Registro exitoso
+  alreadyChecked, // 🕐 Reloj - Ya había checado
+  error,        // ✗ X - Error al registrar
+}
+
+extension AttendanceStatusExtension on AttendanceStatus {
+  IconData get icon {
+    switch (this) {
+      case AttendanceStatus.success:
+        return Icons.check_circle;
+      case AttendanceStatus.alreadyChecked:
+        return Icons.access_time;
+      case AttendanceStatus.error:
+        return Icons.cancel;
+    }
+  }
+
+  Color get color {
+    switch (this) {
+      case AttendanceStatus.success:
+        return Colors.green;
+      case AttendanceStatus.alreadyChecked:
+        return Colors.orange;
+      case AttendanceStatus.error:
+        return Colors.red;
+    }
+  }
+
+  String get label {
+    switch (this) {
+      case AttendanceStatus.success:
+        return 'Registrado';
+      case AttendanceStatus.alreadyChecked:
+        return 'Ya checado';
+      case AttendanceStatus.error:
+        return 'Error';
+    }
   }
 }

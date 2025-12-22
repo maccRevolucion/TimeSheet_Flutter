@@ -30,7 +30,6 @@ final dioProvider = Provider<Dio>((ref) {
       responseHeader: true,
       responseBody: true,
       error: true,
-      logPrint: (object) => print('🌐 API: $object'),
     ),
   ]);
 });
@@ -90,7 +89,6 @@ class EmployeeListNotifier extends StateNotifier<EmployeeListState> {
 
   EmployeeListNotifier(this._repository) : super(EmployeeListState());
 
-  /// Cargar empleados (equivalente a tu Flow<PagingData>)
   Future<void> loadEmployees({bool refresh = false}) async {
     if (state.isLoading) return;
     if (!state.hasMore && !refresh) return;
@@ -117,10 +115,7 @@ class EmployeeListNotifier extends StateNotifier<EmployeeListState> {
         currentPage: page + 1,
         error: null,
       );
-
-      print('📊 Total empleados en memoria: ${newEmployees.length}');
     } catch (e) {
-      print('❌ Error cargando empleados: $e');
       state = state.copyWith(
         isLoading: false,
         error: e.toString(),
@@ -215,36 +210,10 @@ class AttendanceNotifier extends StateNotifier<AsyncValue<ApiResponse?>> {
 
   Future<void> postAttendance(int employeeId) async {
     state = const AsyncValue.loading();
-
     try {
-      print('📝 Iniciando POST de asistencia...');
       final response = await _repository.postAttendance(employeeId);
-
-      print('📨 Respuesta recibida:');
-      print('   - success: ${response.success}');
-      print('   - message: ${response.message}');
-      print('   - data: ${response.data}');
-
-      // Determinar si fue exitoso basándose en múltiples criterios
-      final wasSuccessful = response.success == true ||
-          response.message.toLowerCase() == 'success' ||
-          response.data != null;
-
-      print('✅ ¿Fue exitoso?: $wasSuccessful');
-
-      if (wasSuccessful) {
-        final selectedEmployee = _ref.read(selectedEmployeeProvider);
-        if (selectedEmployee != null) {
-          final storage = _ref.read(storageServiceProvider);
-          final currentTime = _getCurrentTime();
-          await storage.addToTodayAttendance(selectedEmployee, currentTime);
-          print('💾 Guardado en historial local');
-        }
-      }
-
       state = AsyncValue.data(response);
     } catch (e, st) {
-      print('❌ Error en POST: $e');
       state = AsyncValue.error(e, st);
     }
   }

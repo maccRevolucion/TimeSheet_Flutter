@@ -47,17 +47,13 @@ class DioClient {
         responseHeader: true,
         responseBody: true,
         error: true,
-        logPrint: (object) => print('🌐 API: $object'),
       ),
     );
 
     dio.interceptors.add(
       InterceptorsWrapper(
         onError: (error, handler) {
-          print('❌ Error de red: ${error.message}');
           if (error.response != null) {
-            print('📄 Status: ${error.response?.statusCode}');
-            print('📄 Data: ${error.response?.data}');
           }
           return handler.next(error);
         },

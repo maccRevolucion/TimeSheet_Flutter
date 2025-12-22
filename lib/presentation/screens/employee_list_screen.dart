@@ -1,15 +1,13 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:Timesheet/data/providers/employee_provider.dart';
 import 'package:Timesheet/data/providers/storage_provider.dart';
 import 'package:Timesheet/data/models/employee_model.dart';
+import 'package:Timesheet/data/providers/avatar_provider.dart';
 
-/// EmployeeListScreen - Equivalente a tu pantalla de lista de empleados
-///
-/// Incluye:
-/// - Paginación infinita (scroll controller)
-/// - Búsqueda con debounce
-/// - Pull to refresh
+/// EmployeeListScreen
 class EmployeeListScreen extends ConsumerStatefulWidget {
   const EmployeeListScreen({super.key});
 
@@ -21,6 +19,9 @@ class _EmployeeListScreenState extends ConsumerState<EmployeeListScreen> {
   final _scrollController = ScrollController();
   final _searchController = TextEditingController();
   String _searchQuery = '';
+
+  final Map<int, String> _sessionAvatars = {};
+  bool _isLoadingAvatars = false;
 
   @override
   void initState() {
@@ -72,6 +73,54 @@ class _EmployeeListScreenState extends ConsumerState<EmployeeListScreen> {
     });
   }
 
+  Future<void> _preloadAvatars(List<EmployeeModel> employees) async {
+    if (_isLoadingAvatars) return;
+
+    _isLoadingAvatars = true;
+
+    // Solo cargar para empleados que no tienen avatar asignado en esta sesión
+    final employeesNeedingAvatars = employees.where((e) =>
+    e.idEmpleado != null && !_sessionAvatars.containsKey(e.idEmpleado)
+    ).toList();
+
+    if (employeesNeedingAvatars.isEmpty) {
+      _isLoadingAvatars = false;
+      return;
+    }
+
+    try {
+      // Cargar en lotes de 10 para no saturar
+      final batchSize = 10;
+      for (int i = 0; i < employeesNeedingAvatars.length; i += batchSize) {
+        final end = (i + batchSize < employeesNeedingAvatars.length)
+            ? i + batchSize
+            : employeesNeedingAvatars.length;
+
+        final batch = employeesNeedingAvatars.sublist(i, end);
+        final avatarUrls = await AnimalAvatarService.preloadMultipleImages(batch.length);
+
+        // Asignar avatares a los empleados del batch
+        for (int j = 0; j < batch.length; j++) {
+          final employee = batch[j];
+          if (employee.idEmpleado != null) {
+            _sessionAvatars[employee.idEmpleado!] = avatarUrls[j];
+          }
+        }
+
+        if (mounted) {
+          setState(() {});
+        }
+        await Future.delayed(const Duration(milliseconds: 100));
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print('Error preloading avatars: $e');
+      }
+    }
+
+    _isLoadingAvatars = false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final employeeListState = ref.watch(employeeListProvider);
@@ -83,6 +132,12 @@ class _EmployeeListScreenState extends ConsumerState<EmployeeListScreen> {
     final employees = isSearching
         ? searchState.results
         : employeeListState.employees;
+
+    if (employees.isNotEmpty && !_isLoadingAvatars) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _preloadAvatars(employees);
+      });
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -158,13 +213,16 @@ class _EmployeeListScreenState extends ConsumerState<EmployeeListScreen> {
 
     return RefreshIndicator(
       onRefresh: () async {
+        // Al hacer refresh, limpiar avatares para que se generen nuevos
+        setState(() {
+          _sessionAvatars.clear();
+        });
         await ref.read(employeeListProvider.notifier).loadEmployees(refresh: true);
       },
       child: ListView.builder(
         controller: _scrollController,
         itemCount: employees.length + (hasMore && !_searchQuery.isNotEmpty ? 1 : 0),
         itemBuilder: (context, index) {
-          // Mostrar loader al final si hay más páginas
           if (index == employees.length) {
             return const Padding(
               padding: EdgeInsets.all(16.0),
@@ -178,20 +236,9 @@ class _EmployeeListScreenState extends ConsumerState<EmployeeListScreen> {
           return Card(
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             elevation: isSelected ? 8 : 2,
-            color: isSelected ? const Color(0xFF5BA67C).withValues(red: 0.1) : null,
+            color: isSelected ? const Color(0xFF5BA67C).withValues(alpha: 0.1) : null,
             child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: const Color(0xFF5BA67C),
-                child: Text(
-                  employee.nombreCompleto.isNotEmpty
-                      ? employee.nombreCompleto[0].toUpperCase()
-                      : '?',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
+              leading: _buildAvatar(employee),
               title: Text(
                 employee.nombreCompleto,
                 style: TextStyle(
@@ -205,9 +252,11 @@ class _EmployeeListScreenState extends ConsumerState<EmployeeListScreen> {
                     Text('Departamento: ${employee.departamentoStr}'),
                   if (employee.puestoStr != null && employee.puestoStr!.isNotEmpty)
                     Text('Puesto: ${employee.puestoStr}'),
-                  if (employee.usuarioStr != null && employee.usuarioStr!.isNotEmpty)
-                    Text('Usuario: ${employee.usuarioStr}',
-                        style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                  if (employee.idEmpleado != null)
+                    Text(
+                      'ID: ${employee.idEmpleado}',
+                      style: const TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
                 ],
               ),
               trailing: isSelected
@@ -220,17 +269,71 @@ class _EmployeeListScreenState extends ConsumerState<EmployeeListScreen> {
       ),
     );
   }
+  Widget _buildAvatar(EmployeeModel employee) {
+    final employeeId = employee.idEmpleado;
+
+    // Si ya tiene avatar asignado en esta sesión, mostrarlo
+    if (employeeId != null && _sessionAvatars.containsKey(employeeId)) {
+      final avatarUrl = _sessionAvatars[employeeId]!;
+
+      return CircleAvatar(
+        radius: 25,
+        backgroundColor: Colors.grey[200],
+        child: ClipOval(
+          child: CachedNetworkImage(
+            imageUrl: avatarUrl,
+            width: 50,
+            height: 50,
+            fit: BoxFit.cover,
+            cacheKey: '$avatarUrl-${DateTime.now().millisecondsSinceEpoch}',
+            placeholder: (context, url) => Container(
+              color: Colors.grey[300],
+              child: const Center(
+                child: SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
+            ),
+            errorWidget: (context, url, error) => _buildFallbackAvatar(employee),
+          ),
+        ),
+      );
+    }
+
+    return CircleAvatar(
+      radius: 25,
+      backgroundColor: Colors.grey[300],
+      child: const SizedBox(
+        width: 20,
+        height: 20,
+        child: CircularProgressIndicator(strokeWidth: 2),
+      ),
+    );
+  }
+
+  Widget _buildFallbackAvatar(EmployeeModel employee) {
+    return Container(
+      color: const Color(0xFF5BA67C),
+      child: Center(
+        child: Text(
+          employee.nombreCompleto.isNotEmpty
+              ? employee.nombreCompleto[0].toUpperCase()
+              : '?',
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 20,
+          ),
+        ),
+      ),
+    );
+  }
 
   void _selectEmployee(EmployeeModel employee) async {
-    print('👤 Empleado seleccionado: ${employee.nombreCompleto}');
-
-    // Actualizar provider
     ref.read(selectedEmployeeProvider.notifier).state = employee;
-
-    // Guardar en storage
     await ref.read(storageServiceProvider).saveSelectedEmployee(employee);
-
-    // Mostrar confirmación
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -239,7 +342,6 @@ class _EmployeeListScreenState extends ConsumerState<EmployeeListScreen> {
           backgroundColor: const Color(0xFF5BA67C),
         ),
       );
-
       // Volver a la pantalla anterior
       Navigator.pop(context);
     }

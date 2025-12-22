@@ -12,10 +12,8 @@ void main() async {
   final prefs = await SharedPreferences.getInstance();
 
   runApp(
-    // ProviderScope es equivalente a @AndroidEntryPoint en tu MainActivity
     ProviderScope(
       overrides: [
-        // Sobrescribir el provider de SharedPreferences con la instancia real
         sharedPreferencesProvider.overrideWithValue(prefs),
       ],
       child: const MyApp(),
@@ -33,11 +31,11 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF5BA67C), // Tu color verde
+          seedColor: const Color(0xFF5BA67C),
         ),
         useMaterial3: true,
       ),
-      home: const WelcomeScreen(), // Esta es la del archivo welcome_screen.dart
+      home: const WelcomeScreen(),
     );
   }
 }
