@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
-import 'package:Timesheet/data/models/employee_model.dart';
-import 'package:Timesheet/data/models/api_response.dart';
+import '/data/models/employee_model.dart';
+import '/data/models/api_response.dart';
 part 'api_service.g.dart';
 
 @RestApi(baseUrl: "http://172.16.1.2:8000/api/web/")

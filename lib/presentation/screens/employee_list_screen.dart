@@ -2,10 +2,10 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:Timesheet/data/providers/employee_provider.dart';
-import 'package:Timesheet/data/providers/storage_provider.dart';
-import 'package:Timesheet/data/models/employee_model.dart';
-import 'package:Timesheet/data/providers/avatar_provider.dart';
+import '/data/providers/employee_provider.dart';
+import '/data/providers/storage_provider.dart';
+import '/data/models/employee_model.dart';
+import '/data/providers/avatar_provider.dart';
 
 /// EmployeeListScreen
 class EmployeeListScreen extends ConsumerStatefulWidget {

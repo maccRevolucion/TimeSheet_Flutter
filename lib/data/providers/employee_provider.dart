@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
-import 'package:Timesheet/data/models/employee_model.dart';
-import 'package:Timesheet/data/models/api_response.dart';
-import 'package:Timesheet/data/datasource/remote/api_service.dart';
-import 'package:Timesheet/data/repositories/employee_repository.dart';
-import 'package:Timesheet/data/providers/storage_provider.dart';
+import '/data/models/employee_model.dart';
+import '/data/models/api_response.dart';
+import '/data/datasource/remote/api_service.dart';
+import '/data/repositories/employee_repository.dart';
+import '/data/providers/storage_provider.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
 /// ============================================
